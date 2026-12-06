@@ -20,6 +20,7 @@
       --text-muted: #9ca3af;
       --accent: #ff6b2b;
       --accent-glow: rgba(255, 107, 43, 0.28);
+      --preheat: #38bdf8;
       --success: #22c55e;
       --warning: #facc15;
       --danger: #ef4444;
@@ -147,7 +148,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
     }
 
     .timer-meta {
@@ -155,11 +156,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .recipe-title {
       font-size: 1rem;
       font-weight: 600;
+    }
+
+    .phase-pill {
+      font-size: 0.72rem;
+      color: var(--text-muted);
     }
 
     .temp-badge {
@@ -170,12 +183,13 @@
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .ring-wrap {
       position: relative;
-      width: 224px;
-      height: 224px;
+      width: 220px;
+      height: 220px;
       display: grid;
       place-items: center;
     }
@@ -209,17 +223,18 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
+      text-align: center;
     }
 
     .time-display {
-      font-size: 3rem;
+      font-size: 2.9rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.03em;
     }
 
     .phase-label {
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -230,7 +245,7 @@
       width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       text-align: center;
       background: rgba(250, 204, 21, 0.14);
@@ -243,6 +258,12 @@
       animation: pulse 1.2s infinite;
     }
 
+    .alert-banner.info {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--preheat);
+    }
+
     .alert-banner.done {
       background: rgba(34, 197, 94, 0.14);
       border-color: rgba(34, 197, 94, 0.4);
@@ -251,7 +272,24 @@
 
     @keyframes pulse {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.6; }
+      50% { opacity: 0.65; }
+    }
+
+    .recipe-note-box {
+      display: none;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #d1d5db;
+      line-height: 1.4;
+    }
+
+    .recipe-note-box.show {
+      display: block;
     }
 
     .quick-adjust {
@@ -278,8 +316,8 @@
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px;
-      font-size: 0.85rem;
+      padding: 10px 6px;
+      font-size: 0.84rem;
     }
 
     .btn-ghost:hover {
@@ -297,7 +335,7 @@
       background: var(--accent);
       color: #fff;
       padding: 14px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       box-shadow: 0 6px 20px var(--accent-glow);
     }
 
@@ -305,7 +343,46 @@
       background: rgba(255, 255, 255, 0.08);
       color: var(--text);
       padding: 14px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+    }
+
+    /* Preheat selector */
+    .preheat-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .preheat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .segmented-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-opt {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-opt.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--preheat);
     }
 
     /* Toggle Switch */
@@ -314,9 +391,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 6px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
     }
 
@@ -324,6 +401,7 @@
       position: relative;
       width: 44px;
       height: 24px;
+      flex-shrink: 0;
     }
 
     .switch input {
@@ -361,16 +439,36 @@
       transform: translateX(20px);
     }
 
-    /* Converter */
+    /* Phase 2 inline box */
+    .phase2-box {
+      display: none;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .phase2-box.show {
+      display: grid;
+    }
+
+    /* Converter & Forms */
     .field-group {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+
+    .field-group.compact {
+      margin-bottom: 0;
     }
 
     label {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
     }
 
@@ -380,9 +478,9 @@
       background: rgba(0, 0, 0, 0.32);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-family: inherit;
       outline: none;
     }
@@ -451,18 +549,43 @@
       border-color: rgba(255, 107, 43, 0.35);
     }
 
+    .preset-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
     .preset-info h3 {
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 600;
-      margin-bottom: 4px;
     }
 
     .preset-sub {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       display: flex;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
       align-items: center;
+    }
+
+    .badge-mini {
+      background: rgba(255, 107, 43, 0.14);
+      color: var(--accent);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .preset-note-preview {
+      font-size: 0.76rem;
+      color: #9ca3af;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .preset-delete {
@@ -525,7 +648,10 @@
     <section class="panel active" id="panel-timer">
       <div class="card timer-card">
         <div class="timer-meta">
-          <span class="recipe-title" id="activeName">Manual</span>
+          <div class="title-wrap">
+            <span class="recipe-title" id="activeName">Manual</span>
+            <span class="phase-pill" id="phasePill">1 fase</span>
+          </div>
           <span class="temp-badge" id="activeTemp">200 °C</span>
         </div>
 
@@ -541,6 +667,7 @@
         </div>
 
         <div class="alert-banner" id="alertBanner"></div>
+        <div class="recipe-note-box" id="recipeNoteBox"></div>
 
         <div class="quick-adjust">
           <button class="btn btn-ghost" id="btnMinus1">-1 min</button>
@@ -554,12 +681,43 @@
           <button class="btn btn-secondary" id="btnReset">Reiniciar</button>
         </div>
 
+        <!-- Precalentamiento -->
+        <div class="preheat-block">
+          <span class="preheat-label">Precalentamiento previo</span>
+          <div class="segmented-mini" id="preheatGroup">
+            <button class="seg-opt active" data-preheat="0">Ninguno</button>
+            <button class="seg-opt" data-preheat="5">AirFryer 5m</button>
+            <button class="seg-opt" data-preheat="10">Horno 10m</button>
+          </div>
+        </div>
+
+        <!-- Aviso a mitad -->
         <div class="toggle-row">
           <span>Aviso a mitad (dar la vuelta)</span>
           <label class="switch">
             <input type="checkbox" id="halfwayToggle" checked />
             <span class="slider"></span>
           </label>
+        </div>
+
+        <!-- Cocción en 2 fases -->
+        <div class="toggle-row">
+          <span>Cocción en 2 fases (doble temp.)</span>
+          <label class="switch">
+            <input type="checkbox" id="phase2Toggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="phase2-box" id="phase2Box">
+          <div class="field-group compact">
+            <label for="phase2TempInput">Fase 2 Temp (°C)</label>
+            <input type="number" id="phase2TempInput" value="200" min="80" max="200" step="5" />
+          </div>
+          <div class="field-group compact">
+            <label for="phase2MinsInput">Fase 2 Minutos</label>
+            <input type="number" id="phase2MinsInput" value="5" min="1" max="60" step="1" />
+          </div>
         </div>
       </div>
     </section>
@@ -588,7 +746,7 @@
         </div>
 
         <p class="helper-note">
-          Regla estándar: -20 °C respecto al horno convencional y -20% de tiempo total.
+          Regla estándar: -20 °C respecto al horno convencional (máximo 200 °C) y -20% de tiempo total.
         </p>
 
         <button class="btn btn-primary" style="width: 100%;" id="btnApplyConverted">
@@ -609,14 +767,39 @@
         </div>
         <div class="form-grid">
           <div class="field-group">
-            <label for="newTemp">Temp (°C)</label>
-            <input type="number" id="newTemp" value="190" min="80" max="220" step="5" />
+            <label for="newTemp">Temp (°C, máx 200)</label>
+            <input type="number" id="newTemp" value="190" min="80" max="200" step="5" />
           </div>
           <div class="field-group">
             <label for="newMins">Minutos</label>
             <input type="number" id="newMins" value="12" min="1" max="120" />
           </div>
         </div>
+
+        <div class="toggle-row" style="border-top: none; padding-top: 0; margin-bottom: 10px;">
+          <span>Añadir Fase 2 (doble temperatura)</span>
+          <label class="switch">
+            <input type="checkbox" id="newHasPhase2" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="phase2-box" id="newPhase2Box" style="margin-bottom: 12px;">
+          <div class="field-group compact">
+            <label for="newTemp2">Fase 2 Temp (°C)</label>
+            <input type="number" id="newTemp2" value="200" min="80" max="200" step="5" />
+          </div>
+          <div class="field-group compact">
+            <label for="newMins2">Fase 2 Minutos</label>
+            <input type="number" id="newMins2" value="5" min="1" max="60" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="newNote">Nota o consejo (opcional)</label>
+          <input type="text" id="newNote" placeholder="Ej. Echar spray de aceite y no amontonar" />
+        </div>
+
         <div class="toggle-row" style="border-top: none; padding-top: 0; margin-bottom: 14px;">
           <span>Aviso a mitad de tiempo</span>
           <label class="switch">
@@ -624,6 +807,7 @@
             <span class="slider"></span>
           </label>
         </div>
+
         <button class="btn btn-primary" style="width: 100%;" id="btnAddPreset">
           Guardar preset
         </button>
@@ -645,6 +829,10 @@
       });
     }
 
+    const MAX_TEMP = 200;
+    const MIN_TEMP = 80;
+    const clampTemp = (t) => Math.max(MIN_TEMP, Math.min(MAX_TEMP, t));
+
     // --- AUDIO & VIBRATION ---
     let audioCtx = null;
 
@@ -661,13 +849,20 @@
     function playBeep(type = "halfway") {
       ensureAudio();
       if (navigator.vibrate) {
-        navigator.vibrate(type === "done" ? [300, 120, 300, 120, 500] : [200, 100, 200]);
+        const vib = type === "done"
+          ? [300, 120, 300, 120, 500]
+          : type === "stage"
+            ? [250, 100, 250, 100, 250]
+            : [200, 100, 200];
+        navigator.vibrate(vib);
       }
       if (!audioCtx) return;
 
       const pattern = type === "done"
         ? [880, 1046, 1318, 1318]
-        : [660, 880];
+        : type === "stage"
+          ? [784, 988, 1175]
+          : [660, 880];
 
       pattern.forEach((freq, i) => {
         const osc = audioCtx.createOscillator();
@@ -722,20 +917,37 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    // --- TIMER STATE ---
+    // --- TIMER DOM ---
     const CIRCUMFERENCE = 2 * Math.PI * 100;
     const ringProgress = document.getElementById("ringProgress");
     const timeDisplay = document.getElementById("timeDisplay");
     const phaseLabel = document.getElementById("phaseLabel");
+    const phasePill = document.getElementById("phasePill");
     const activeName = document.getElementById("activeName");
     const activeTemp = document.getElementById("activeTemp");
     const alertBanner = document.getElementById("alertBanner");
+    const recipeNoteBox = document.getElementById("recipeNoteBox");
     const btnStartPause = document.getElementById("btnStartPause");
     const halfwayToggle = document.getElementById("halfwayToggle");
+    const phase2Toggle = document.getElementById("phase2Toggle");
+    const phase2Box = document.getElementById("phase2Box");
+    const phase2TempInput = document.getElementById("phase2TempInput");
+    const phase2MinsInput = document.getElementById("phase2MinsInput");
+    const preheatBtns = document.querySelectorAll("#preheatGroup .seg-opt");
 
+    // --- TIMER STATE ---
+    // stage: "preheat" | "phase1" | "phase2"
     let state = {
       name: "Manual",
-      temp: 200,
+      note: "",
+      preheatMins: 0, // 0, 5 (AirFryer), 10 (Horno)
+      phase1Temp: 200,
+      phase1Seconds: 15 * 60,
+      hasPhase2: false,
+      phase2Temp: 200,
+      phase2Seconds: 5 * 60,
+      stage: "phase1",
+      waitingForNextStage: false,
       totalSeconds: 15 * 60,
       remainingSeconds: 15 * 60,
       running: false,
@@ -751,15 +963,55 @@
       return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
     }
 
+    function getCurrentTemp() {
+      if (state.stage === "phase2") return state.phase2Temp;
+      return state.phase1Temp;
+    }
+
+    function showBanner(msg, mode = "warn") {
+      alertBanner.textContent = msg;
+      alertBanner.classList.remove("info", "done");
+      alertBanner.classList.add("show");
+      if (mode === "info") alertBanner.classList.add("info");
+      if (mode === "done") alertBanner.classList.add("done");
+    }
+
+    function hideBanner() {
+      alertBanner.classList.remove("show", "info", "done");
+      alertBanner.textContent = "";
+    }
+
     function renderTimer() {
       activeName.textContent = state.name;
-      activeTemp.textContent = `${state.temp} °C`;
+      activeTemp.textContent = `${getCurrentTemp()} °C`;
       timeDisplay.textContent = formatTime(state.remainingSeconds);
 
+      // Phase pill
+      if (state.stage === "preheat") {
+        phasePill.textContent = state.preheatMins === 10 ? "Precalentamiento Horno" : "Precalentamiento AirFryer";
+      } else if (state.hasPhase2) {
+        phasePill.textContent = state.stage === "phase2"
+          ? `Fase 2 de 2`
+          : `Fase 1 de 2 → luego ${state.phase2Temp}°C (${Math.round(state.phase2Seconds / 60)}m)`;
+      } else {
+        phasePill.textContent = "1 fase";
+      }
+
+      // Note box
+      if (state.note && state.note.trim()) {
+        recipeNoteBox.textContent = `Consejo: ${state.note}`;
+        recipeNoteBox.classList.add("show");
+      } else {
+        recipeNoteBox.classList.remove("show");
+      }
+
+      // Ring progress & color
       const ratio = state.totalSeconds > 0 ? state.remainingSeconds / state.totalSeconds : 0;
       ringProgress.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
 
-      if (state.remainingSeconds <= 0) {
+      if (state.stage === "preheat") {
+        ringProgress.style.stroke = "var(--preheat)";
+      } else if (state.remainingSeconds <= 0 && !state.waitingForNextStage) {
         ringProgress.style.stroke = "var(--success)";
       } else if (state.halfwayAlerted && halfwayToggle.checked) {
         ringProgress.style.stroke = "var(--warning)";
@@ -767,18 +1019,34 @@
         ringProgress.style.stroke = "var(--accent)";
       }
 
-      btnStartPause.textContent = state.running ? "Pausar" : "Iniciar";
+      // Button text
+      if (state.running) {
+        btnStartPause.textContent = "Pausar";
+      } else if (state.waitingForNextStage && state.stage === "phase1") {
+        btnStartPause.textContent = "Iniciar Fase 1";
+      } else if (state.waitingForNextStage && state.stage === "phase2") {
+        btnStartPause.textContent = "Iniciar Fase 2";
+      } else {
+        btnStartPause.textContent = "Iniciar";
+      }
     }
 
-    function showBanner(msg, isDone = false) {
-      alertBanner.textContent = msg;
-      alertBanner.classList.add("show");
-      alertBanner.classList.toggle("done", isDone);
-    }
-
-    function hideBanner() {
-      alertBanner.classList.remove("show", "done");
-      alertBanner.textContent = "";
+    function setupInitialStage() {
+      state.waitingForNextStage = false;
+      state.halfwayAlerted = false;
+      if (state.preheatMins > 0) {
+        state.stage = "preheat";
+        state.totalSeconds = state.preheatMins * 60;
+        state.remainingSeconds = state.preheatMins * 60;
+        phaseLabel.textContent = "Listo para precalentar";
+      } else {
+        state.stage = "phase1";
+        state.totalSeconds = state.phase1Seconds;
+        state.remainingSeconds = state.phase1Seconds;
+        phaseLabel.textContent = "Listo";
+      }
+      hideBanner();
+      renderTimer();
     }
 
     function tick() {
@@ -786,7 +1054,9 @@
       const now = Date.now();
       state.remainingSeconds = Math.max(0, (state.endTimestamp - now) / 1000);
 
+      // Halfway alert (only during cooking phases, not preheat)
       if (
+        state.stage !== "preheat" &&
         halfwayToggle.checked &&
         !state.halfwayAlerted &&
         state.totalSeconds >= 120 &&
@@ -796,15 +1066,40 @@
         state.halfwayAlerted = true;
         playBeep("halfway");
         phaseLabel.textContent = "Mitad alcanzada";
-        showBanner("Mitad de cocción: agita o da la vuelta");
+        showBanner("Mitad de cocción: agita o da la vuelta", "warn");
       }
 
       if (state.remainingSeconds <= 0) {
-        stopTimer();
-        state.remainingSeconds = 0;
-        phaseLabel.textContent = "Terminado";
-        showBanner("¡Listo! Comida terminada", true);
-        playBeep("done");
+        stopTimer(true);
+
+        if (state.stage === "preheat") {
+          // Move to Phase 1 and pause so user puts food in
+          state.stage = "phase1";
+          state.totalSeconds = state.phase1Seconds;
+          state.remainingSeconds = state.phase1Seconds;
+          state.halfwayAlerted = false;
+          state.waitingForNextStage = true;
+          phaseLabel.textContent = "Precalentado";
+          showBanner(`¡Precalentamiento listo! Mete la comida (${state.phase1Temp} °C) y pulsa Iniciar`, "info");
+          playBeep("stage");
+        } else if (state.stage === "phase1" && state.hasPhase2) {
+          // Move to Phase 2 and pause so user adjusts temp
+          state.stage = "phase2";
+          state.totalSeconds = state.phase2Seconds;
+          state.remainingSeconds = state.phase2Seconds;
+          state.halfwayAlerted = false;
+          state.waitingForNextStage = true;
+          phaseLabel.textContent = "Cambio a Fase 2";
+          showBanner(`¡Fase 1 terminada! Ajusta a ${state.phase2Temp} °C y pulsa Iniciar Fase 2`, "warn");
+          playBeep("stage");
+        } else {
+          // All done
+          state.remainingSeconds = 0;
+          state.waitingForNextStage = false;
+          phaseLabel.textContent = "Terminado";
+          showBanner("¡Listo! Comida terminada", "done");
+          playBeep("done");
+        }
       }
 
       renderTimer();
@@ -812,53 +1107,60 @@
 
     function startTimer() {
       if (state.remainingSeconds <= 0) {
-        state.remainingSeconds = state.totalSeconds;
-        state.halfwayAlerted = false;
+        setupInitialStage();
       }
       ensureAudio();
       hideBanner();
       state.running = true;
+      state.waitingForNextStage = false;
       state.endTimestamp = Date.now() + state.remainingSeconds * 1000;
-      phaseLabel.textContent = "Cocinando";
+      phaseLabel.textContent = state.stage === "preheat"
+        ? "Precalentando"
+        : state.stage === "phase2"
+          ? "Cocinando (Fase 2)"
+          : "Cocinando";
       requestWakeLock();
       state.intervalId = setInterval(tick, 250);
       renderTimer();
     }
 
-    function stopTimer() {
+    function stopTimer(silentLabel = false) {
       state.running = false;
       clearInterval(state.intervalId);
       state.intervalId = null;
       releaseWakeLock();
-      if (state.remainingSeconds > 0) {
+      if (!silentLabel && state.remainingSeconds > 0) {
         phaseLabel.textContent = "Pausado";
       }
       renderTimer();
     }
 
     function resetTimer() {
-      stopTimer();
-      state.remainingSeconds = state.totalSeconds;
-      state.halfwayAlerted = false;
-      phaseLabel.textContent = "Listo";
-      hideBanner();
-      renderTimer();
+      stopTimer(true);
+      setupInitialStage();
     }
 
-    function loadIntoTimer({ name, temp, mins, halfway }) {
-      stopTimer();
-      state.name = name;
-      state.temp = temp;
-      state.totalSeconds = mins * 60;
-      state.remainingSeconds = mins * 60;
-      state.halfwayAlerted = false;
-      halfwayToggle.checked = Boolean(halfway);
-      phaseLabel.textContent = "Listo";
-      hideBanner();
-      renderTimer();
+    function loadIntoTimer(item) {
+      stopTimer(true);
+      state.name = item.name;
+      state.note = item.note || "";
+      state.phase1Temp = clampTemp(item.temp);
+      state.phase1Seconds = item.mins * 60;
+      state.hasPhase2 = Boolean(item.phase2);
+      state.phase2Temp = item.phase2 ? clampTemp(item.phase2.temp) : 200;
+      state.phase2Seconds = item.phase2 ? item.phase2.mins * 60 : 5 * 60;
+
+      halfwayToggle.checked = Boolean(item.halfway);
+      phase2Toggle.checked = state.hasPhase2;
+      phase2Box.classList.toggle("show", state.hasPhase2);
+      phase2TempInput.value = state.phase2Temp;
+      phase2MinsInput.value = Math.round(state.phase2Seconds / 60);
+
+      setupInitialStage();
       switchTab("timer");
     }
 
+    // Timer controls
     btnStartPause.addEventListener("click", () => {
       if (state.running) stopTimer();
       else startTimer();
@@ -869,6 +1171,8 @@
     document.getElementById("btnPlus1").addEventListener("click", () => {
       state.totalSeconds += 60;
       state.remainingSeconds += 60;
+      if (state.stage === "phase1") state.phase1Seconds += 60;
+      if (state.stage === "phase2") state.phase2Seconds += 60;
       if (state.running) state.endTimestamp += 60000;
       renderTimer();
     });
@@ -877,17 +1181,65 @@
       if (state.remainingSeconds <= 60) return;
       state.totalSeconds = Math.max(60, state.totalSeconds - 60);
       state.remainingSeconds = Math.max(1, state.remainingSeconds - 60);
+      if (state.stage === "phase1") state.phase1Seconds = Math.max(60, state.phase1Seconds - 60);
+      if (state.stage === "phase2") state.phase2Seconds = Math.max(60, state.phase2Seconds - 60);
       if (state.running) state.endTimestamp -= 60000;
       renderTimer();
     });
 
     document.getElementById("btnTempPlus").addEventListener("click", () => {
-      state.temp = Math.min(220, state.temp + 10);
+      if (state.stage === "phase2") {
+        state.phase2Temp = clampTemp(state.phase2Temp + 10);
+        phase2TempInput.value = state.phase2Temp;
+      } else {
+        state.phase1Temp = clampTemp(state.phase1Temp + 10);
+      }
       renderTimer();
     });
 
     document.getElementById("btnTempMinus").addEventListener("click", () => {
-      state.temp = Math.max(80, state.temp - 10);
+      if (state.stage === "phase2") {
+        state.phase2Temp = clampTemp(state.phase2Temp - 10);
+        phase2TempInput.value = state.phase2Temp;
+      } else {
+        state.phase1Temp = clampTemp(state.phase1Temp - 10);
+      }
+      renderTimer();
+    });
+
+    // Preheat selector
+    preheatBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        preheatBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.preheatMins = parseInt(btn.dataset.preheat, 10) || 0;
+        if (!state.running) {
+          setupInitialStage();
+        }
+      });
+    });
+
+    // Phase 2 toggle & inputs
+    phase2Toggle.addEventListener("change", () => {
+      state.hasPhase2 = phase2Toggle.checked;
+      phase2Box.classList.toggle("show", state.hasPhase2);
+      renderTimer();
+    });
+
+    phase2TempInput.addEventListener("change", () => {
+      state.phase2Temp = clampTemp(parseInt(phase2TempInput.value, 10) || 200);
+      phase2TempInput.value = state.phase2Temp;
+      renderTimer();
+    });
+
+    phase2MinsInput.addEventListener("change", () => {
+      const m = Math.max(1, Math.min(60, parseInt(phase2MinsInput.value, 10) || 5));
+      phase2MinsInput.value = m;
+      state.phase2Seconds = m * 60;
+      if (state.stage === "phase2" && !state.running) {
+        state.totalSeconds = state.phase2Seconds;
+        state.remainingSeconds = state.phase2Seconds;
+      }
       renderTimer();
     });
 
@@ -903,7 +1255,7 @@
       const oTemp = parseInt(ovenTempInput.value, 10) || 180;
       const oTime = parseInt(ovenTimeInput.value, 10) || 10;
 
-      converted.temp = Math.max(80, Math.min(200, oTemp - 20));
+      converted.temp = clampTemp(oTemp - 20);
       converted.mins = Math.max(1, Math.round(oTime * 0.8));
 
       afTempOut.textContent = `${converted.temp} °C`;
@@ -918,19 +1270,32 @@
         name: "Convertido de horno",
         temp: converted.temp,
         mins: converted.mins,
-        halfway: true
+        halfway: true,
+        note: "Ajustado automáticamente desde receta de horno."
       });
     });
 
     // --- PRESETS (LOCALSTORAGE) ---
-    const STORAGE_KEY = "airfryer_hud_presets_v1";
+    const STORAGE_KEY = "airfryer_hud_presets_v2";
     const DEFAULT_PRESETS = [
-      { id: "1", name: "Alitas de pollo", temp: 200, mins: 20, halfway: true },
-      { id: "2", name: "Patatas fritas congeladas", temp: 200, mins: 15, halfway: true },
-      { id: "3", name: "San Jacobos", temp: 190, mins: 12, halfway: true },
-      { id: "4", name: "Torreznos", temp: 200, mins: 18, halfway: true },
-      { id: "5", name: "Pechuga de pollo", temp: 190, mins: 15, halfway: true },
-      { id: "6", name: "Salmón", temp: 180, mins: 10, halfway: false }
+      { id: "1", name: "Alitas de pollo", temp: 180, mins: 12, phase2: { temp: 200, mins: 8 }, halfway: true, note: "Secar bien con papel antes y echar un toque de aceite." },
+      { id: "2", name: "Patatas fritas congeladas", temp: 200, mins: 15, halfway: true, note: "No llenar más de la mitad de la cesta y agitar bien." },
+      { id: "3", name: "San Jacobos", temp: 190, mins: 12, halfway: true, note: "Pulverizar un poco de aceite por ambos lados." },
+      { id: "4", name: "Torreznos", temp: 160, mins: 15, phase2: { temp: 200, mins: 8 }, halfway: true, note: "Colocar con la corteza hacia arriba para que suflé." },
+      { id: "5", name: "Croquetas congeladas", temp: 200, mins: 10, halfway: true, note: "Echar spray de aceite y dejar espacio entre ellas." },
+      { id: "6", name: "Empanadillas", temp: 190, mins: 10, halfway: true, note: "Pintar con huevo o spray para un dorado uniforme." },
+      { id: "7", name: "Pechuga de pollo", temp: 190, mins: 15, halfway: true, note: "Dejar reposar 3 minutos al sacar para mantener jugos." },
+      { id: "8", name: "Salmón", temp: 180, mins: 10, halfway: false, note: "Poner con la piel hacia abajo, no hace falta voltear." },
+      { id: "9", name: "Patatas gajo caseras", temp: 180, mins: 12, phase2: { temp: 200, mins: 6 }, halfway: true, note: "Remojar 15 min en agua fría y secar muy bien antes." },
+      { id: "10", name: "Nuggets / Fingers de pollo", temp: 200, mins: 10, halfway: true, note: "Agitar a mitad para que queden crujientes por igual." },
+      { id: "11", name: "Pizza congelada (porciones)", temp: 180, mins: 7, halfway: false, note: "Vigilar el último minuto para no quemar el queso." },
+      { id: "12", name: "Verduras asadas", temp: 190, mins: 14, halfway: true, note: "Cortar en trozos similares con aceite, sal y especias." },
+      { id: "13", name: "Boniato en bastones", temp: 190, mins: 15, halfway: true, note: "Una pizca de maicena ayuda a que quede más crujiente." },
+      { id: "14", name: "Huevos cocidos", temp: 130, mins: 15, halfway: false, note: "Pasar a agua con hielo al terminar para pelar fácil." },
+      { id: "15", name: "Bacon crujiente", temp: 190, mins: 8, halfway: true, note: "Colocar en una sola capa sin solapar las tiras." },
+      { id: "16", name: "Pan precocido", temp: 180, mins: 6, halfway: true, note: "Humedecer ligeramente la corteza con agua antes." },
+      { id: "17", name: "Pescado empanado / Varitas", temp: 200, mins: 10, halfway: true, note: "Dar la vuelta con cuidado para no romper el rebozado." },
+      { id: "18", name: "Sándwich / Quesadilla", temp: 180, mins: 6, halfway: true, note: "Clavar un palillo si el pan se levanta con el aire." }
     ];
 
     function getPresets() {
@@ -954,6 +1319,13 @@
       list.forEach(item => {
         const el = document.createElement("div");
         el.className = "preset-item";
+        const phase2Html = item.phase2
+          ? `<span class="badge-mini">2 fases: +${item.phase2.temp}°C ${item.phase2.mins}m</span>`
+          : "";
+        const noteHtml = item.note
+          ? `<div class="preset-note-preview">${item.note}</div>`
+          : "";
+
         el.innerHTML = `
           <div class="preset-info">
             <h3>${item.name}</h3>
@@ -961,8 +1333,10 @@
               <span>${item.temp} °C</span>
               <span>•</span>
               <span>${item.mins} min</span>
-              ${item.halfway ? "<span>• Vuelta a mitad</span>" : ""}
+              ${item.halfway ? "<span>• Vuelta</span>" : ""}
+              ${phase2Html}
             </div>
+            ${noteHtml}
           </div>
           <button class="preset-delete" title="Eliminar" aria-label="Eliminar">×</button>
         `;
@@ -983,28 +1357,50 @@
       });
     }
 
+    // New preset form Phase 2 toggle
+    const newHasPhase2 = document.getElementById("newHasPhase2");
+    const newPhase2Box = document.getElementById("newPhase2Box");
+    newHasPhase2.addEventListener("change", () => {
+      newPhase2Box.classList.toggle("show", newHasPhase2.checked);
+    });
+
     document.getElementById("btnAddPreset").addEventListener("click", () => {
       const nameInput = document.getElementById("newName");
       const name = nameInput.value.trim();
-      const temp = parseInt(document.getElementById("newTemp").value, 10) || 190;
-      const mins = parseInt(document.getElementById("newMins").value, 10) || 10;
+      const temp = clampTemp(parseInt(document.getElementById("newTemp").value, 10) || 190);
+      const mins = Math.max(1, Math.min(180, parseInt(document.getElementById("newMins").value, 10) || 10));
       const halfway = document.getElementById("newHalfway").checked;
+      const note = document.getElementById("newNote").value.trim();
 
       if (!name) {
         nameInput.focus();
         return;
       }
 
+      let phase2 = null;
+      if (newHasPhase2.checked) {
+        phase2 = {
+          temp: clampTemp(parseInt(document.getElementById("newTemp2").value, 10) || 200),
+          mins: Math.max(1, Math.min(60, parseInt(document.getElementById("newMins2").value, 10) || 5))
+        };
+      }
+
       const list = getPresets();
       list.unshift({
         id: String(Date.now()),
         name,
-        temp: Math.max(80, Math.min(220, temp)),
-        mins: Math.max(1, Math.min(180, mins)),
-        halfway
+        temp,
+        mins,
+        phase2,
+        halfway,
+        note
       });
       savePresets(list);
+
       nameInput.value = "";
+      document.getElementById("newNote").value = "";
+      newHasPhase2.checked = false;
+      newPhase2Box.classList.remove("show");
       renderPresets();
     });
 
@@ -1016,7 +1412,7 @@
     // Init
     updateConversion();
     renderPresets();
-    renderTimer();
+    setupInitialStage();
   </script>
 </body>
 </html>
