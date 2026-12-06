@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0c10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AirFryer HUD</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --surface: rgba(24, 26, 32, 0.72);
+      --surface-solid: #16181f;
+      --surface-hover: rgba(38, 41, 52, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #ff6b2b;
+      --accent-glow: rgba(255, 107, 43, 0.28);
+      --success: #22c55e;
+      --warning: #facc15;
+      --danger: #ef4444;
+      --radius: 20px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font);
+      background: radial-gradient(circle at top center, #1b1614 0%, var(--bg) 48%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-top: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      backdrop-filter: blur(16px);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .panel.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(20px);
+    }
+
+    /* Timer Ring */
+    .timer-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .timer-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .recipe-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .temp-badge {
+      background: rgba(255, 107, 43, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(255, 107, 43, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.06);
+      stroke-width: 10;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 628.32;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.25s linear, stroke 0.3s ease;
+      filter: drop-shadow(0 0 8px var(--accent-glow));
+    }
+
+    .ring-center {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-display {
+      font-size: 3rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+
+    .phase-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .alert-banner {
+      display: none;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: var(--warning);
+    }
+
+    .alert-banner.show {
+      display: block;
+      animation: pulse 1.2s infinite;
+    }
+
+    .alert-banner.done {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: var(--success);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .quick-adjust {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+    }
+
+    .timer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 14px;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      padding: 14px;
+      font-size: 0.95rem;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Converter */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .convert-result {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .result-box {
+      background: rgba(255, 107, 43, 0.08);
+      border: 1px solid rgba(255, 107, 43, 0.25);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .result-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .result-box strong {
+      font-size: 1.6rem;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .helper-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+
+    /* Presets */
+    .preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preset-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .preset-item:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255, 107, 43, 0.35);
+    }
+
+    .preset-info h3 {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .preset-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .preset-delete {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .section-head h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>AirFryer HUD</h1>
+      </div>
+      <span class="status-pill" id="wakeStatus">Offline Ready</span>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="timer">Temporizador</button>
+      <button class="tab-btn" data-tab="converter">Conversor</button>
+      <button class="tab-btn" data-tab="presets">Presets</button>
+    </nav>
+
+    <!-- PANEL 1: TEMPORIZADOR -->
+    <section class="panel active" id="panel-timer">
+      <div class="card timer-card">
+        <div class="timer-meta">
+          <span class="recipe-title" id="activeName">Manual</span>
+          <span class="temp-badge" id="activeTemp">200 °C</span>
+        </div>
+
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 220 220">
+            <circle class="ring-bg" cx="110" cy="110" r="100"></circle>
+            <circle class="ring-progress" id="ringProgress" cx="110" cy="110" r="100"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="time-display" id="timeDisplay">15:00</div>
+            <div class="phase-label" id="phaseLabel">Listo</div>
+          </div>
+        </div>
+
+        <div class="alert-banner" id="alertBanner"></div>
+
+        <div class="quick-adjust">
+          <button class="btn btn-ghost" id="btnMinus1">-1 min</button>
+          <button class="btn btn-ghost" id="btnPlus1">+1 min</button>
+          <button class="btn btn-ghost" id="btnTempMinus">-10°</button>
+          <button class="btn btn-ghost" id="btnTempPlus">+10°</button>
+        </div>
+
+        <div class="timer-actions">
+          <button class="btn btn-primary" id="btnStartPause">Iniciar</button>
+          <button class="btn btn-secondary" id="btnReset">Reiniciar</button>
+        </div>
+
+        <div class="toggle-row">
+          <span>Aviso a mitad (dar la vuelta)</span>
+          <label class="switch">
+            <input type="checkbox" id="halfwayToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: CONVERSOR HORNO -> AIR FRYER -->
+    <section class="panel" id="panel-converter">
+      <div class="card">
+        <div class="field-group">
+          <label for="ovenTemp">Temperatura de horno (°C)</label>
+          <input type="number" id="ovenTemp" value="200" min="100" max="260" step="5" />
+        </div>
+        <div class="field-group">
+          <label for="ovenTime">Tiempo de horno (minutos)</label>
+          <input type="number" id="ovenTime" value="20" min="1" max="180" step="1" />
+        </div>
+
+        <div class="convert-result">
+          <div class="result-box">
+            <span>Air Fryer Temp</span>
+            <strong id="afTempOut">180 °C</strong>
+          </div>
+          <div class="result-box">
+            <span>Air Fryer Tiempo</span>
+            <strong id="afTimeOut">16 min</strong>
+          </div>
+        </div>
+
+        <p class="helper-note">
+          Regla estándar: -20 °C respecto al horno convencional y -20% de tiempo total.
+        </p>
+
+        <button class="btn btn-primary" style="width: 100%;" id="btnApplyConverted">
+          Enviar al temporizador
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEL 3: PRESETS -->
+    <section class="panel" id="panel-presets">
+      <div class="card">
+        <div class="section-head" style="margin-bottom: 12px;">
+          <h2>Nuevo preset</h2>
+        </div>
+        <div class="field-group">
+          <label for="newName">Nombre</label>
+          <input type="text" id="newName" placeholder="Ej. Croquetas caseras" />
+        </div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="newTemp">Temp (°C)</label>
+            <input type="number" id="newTemp" value="190" min="80" max="220" step="5" />
+          </div>
+          <div class="field-group">
+            <label for="newMins">Minutos</label>
+            <input type="number" id="newMins" value="12" min="1" max="120" />
+          </div>
+        </div>
+        <div class="toggle-row" style="border-top: none; padding-top: 0; margin-bottom: 14px;">
+          <span>Aviso a mitad de tiempo</span>
+          <label class="switch">
+            <input type="checkbox" id="newHalfway" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" id="btnAddPreset">
+          Guardar preset
+        </button>
+      </div>
+
+      <div class="section-head">
+        <h2>Mis recetas rápidas</h2>
+        <button class="link-btn" id="btnRestoreDefaults">Restaurar base</button>
+      </div>
+      <div class="preset-list" id="presetList"></div>
+    </section>
+  </main>
+
+  <script>
+    // --- SERVICE WORKER ---
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // --- AUDIO & VIBRATION ---
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playBeep(type = "halfway") {
+      ensureAudio();
+      if (navigator.vibrate) {
+        navigator.vibrate(type === "done" ? [300, 120, 300, 120, 500] : [200, 100, 200]);
+      }
+      if (!audioCtx) return;
+
+      const pattern = type === "done"
+        ? [880, 1046, 1318, 1318]
+        : [660, 880];
+
+      pattern.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const start = audioCtx.currentTime + i * 0.18;
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.17);
+      });
+    }
+
+    // --- WAKE LOCK ---
+    let wakeLock = null;
+    const wakeStatus = document.getElementById("wakeStatus");
+
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator)) return;
+      try {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeStatus.textContent = "Pantalla activa";
+      } catch {
+        wakeStatus.textContent = "Offline Ready";
+      }
+    }
+
+    async function releaseWakeLock() {
+      if (wakeLock) {
+        try { await wakeLock.release(); } catch {}
+        wakeLock = null;
+      }
+      wakeStatus.textContent = "Offline Ready";
+    }
+
+    // --- TABS ---
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".panel");
+
+    function switchTab(tabName) {
+      tabBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      panels.forEach(p => p.classList.toggle("active", p.id === `panel-${tabName}`));
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // --- TIMER STATE ---
+    const CIRCUMFERENCE = 2 * Math.PI * 100;
+    const ringProgress = document.getElementById("ringProgress");
+    const timeDisplay = document.getElementById("timeDisplay");
+    const phaseLabel = document.getElementById("phaseLabel");
+    const activeName = document.getElementById("activeName");
+    const activeTemp = document.getElementById("activeTemp");
+    const alertBanner = document.getElementById("alertBanner");
+    const btnStartPause = document.getElementById("btnStartPause");
+    const halfwayToggle = document.getElementById("halfwayToggle");
+
+    let state = {
+      name: "Manual",
+      temp: 200,
+      totalSeconds: 15 * 60,
+      remainingSeconds: 15 * 60,
+      running: false,
+      endTimestamp: null,
+      halfwayAlerted: false,
+      intervalId: null
+    };
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function renderTimer() {
+      activeName.textContent = state.name;
+      activeTemp.textContent = `${state.temp} °C`;
+      timeDisplay.textContent = formatTime(state.remainingSeconds);
+
+      const ratio = state.totalSeconds > 0 ? state.remainingSeconds / state.totalSeconds : 0;
+      ringProgress.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
+
+      if (state.remainingSeconds <= 0) {
+        ringProgress.style.stroke = "var(--success)";
+      } else if (state.halfwayAlerted && halfwayToggle.checked) {
+        ringProgress.style.stroke = "var(--warning)";
+      } else {
+        ringProgress.style.stroke = "var(--accent)";
+      }
+
+      btnStartPause.textContent = state.running ? "Pausar" : "Iniciar";
+    }
+
+    function showBanner(msg, isDone = false) {
+      alertBanner.textContent = msg;
+      alertBanner.classList.add("show");
+      alertBanner.classList.toggle("done", isDone);
+    }
+
+    function hideBanner() {
+      alertBanner.classList.remove("show", "done");
+      alertBanner.textContent = "";
+    }
+
+    function tick() {
+      if (!state.running) return;
+      const now = Date.now();
+      state.remainingSeconds = Math.max(0, (state.endTimestamp - now) / 1000);
+
+      if (
+        halfwayToggle.checked &&
+        !state.halfwayAlerted &&
+        state.totalSeconds >= 120 &&
+        state.remainingSeconds <= state.totalSeconds / 2 &&
+        state.remainingSeconds > 0
+      ) {
+        state.halfwayAlerted = true;
+        playBeep("halfway");
+        phaseLabel.textContent = "Mitad alcanzada";
+        showBanner("Mitad de cocción: agita o da la vuelta");
+      }
+
+      if (state.remainingSeconds <= 0) {
+        stopTimer();
+        state.remainingSeconds = 0;
+        phaseLabel.textContent = "Terminado";
+        showBanner("¡Listo! Comida terminada", true);
+        playBeep("done");
+      }
+
+      renderTimer();
+    }
+
+    function startTimer() {
+      if (state.remainingSeconds <= 0) {
+        state.remainingSeconds = state.totalSeconds;
+        state.halfwayAlerted = false;
+      }
+      ensureAudio();
+      hideBanner();
+      state.running = true;
+      state.endTimestamp = Date.now() + state.remainingSeconds * 1000;
+      phaseLabel.textContent = "Cocinando";
+      requestWakeLock();
+      state.intervalId = setInterval(tick, 250);
+      renderTimer();
+    }
+
+    function stopTimer() {
+      state.running = false;
+      clearInterval(state.intervalId);
+      state.intervalId = null;
+      releaseWakeLock();
+      if (state.remainingSeconds > 0) {
+        phaseLabel.textContent = "Pausado";
+      }
+      renderTimer();
+    }
+
+    function resetTimer() {
+      stopTimer();
+      state.remainingSeconds = state.totalSeconds;
+      state.halfwayAlerted = false;
+      phaseLabel.textContent = "Listo";
+      hideBanner();
+      renderTimer();
+    }
+
+    function loadIntoTimer({ name, temp, mins, halfway }) {
+      stopTimer();
+      state.name = name;
+      state.temp = temp;
+      state.totalSeconds = mins * 60;
+      state.remainingSeconds = mins * 60;
+      state.halfwayAlerted = false;
+      halfwayToggle.checked = Boolean(halfway);
+      phaseLabel.textContent = "Listo";
+      hideBanner();
+      renderTimer();
+      switchTab("timer");
+    }
+
+    btnStartPause.addEventListener("click", () => {
+      if (state.running) stopTimer();
+      else startTimer();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", resetTimer);
+
+    document.getElementById("btnPlus1").addEventListener("click", () => {
+      state.totalSeconds += 60;
+      state.remainingSeconds += 60;
+      if (state.running) state.endTimestamp += 60000;
+      renderTimer();
+    });
+
+    document.getElementById("btnMinus1").addEventListener("click", () => {
+      if (state.remainingSeconds <= 60) return;
+      state.totalSeconds = Math.max(60, state.totalSeconds - 60);
+      state.remainingSeconds = Math.max(1, state.remainingSeconds - 60);
+      if (state.running) state.endTimestamp -= 60000;
+      renderTimer();
+    });
+
+    document.getElementById("btnTempPlus").addEventListener("click", () => {
+      state.temp = Math.min(220, state.temp + 10);
+      renderTimer();
+    });
+
+    document.getElementById("btnTempMinus").addEventListener("click", () => {
+      state.temp = Math.max(80, state.temp - 10);
+      renderTimer();
+    });
+
+    // --- CONVERTER ---
+    const ovenTempInput = document.getElementById("ovenTemp");
+    const ovenTimeInput = document.getElementById("ovenTime");
+    const afTempOut = document.getElementById("afTempOut");
+    const afTimeOut = document.getElementById("afTimeOut");
+
+    let converted = { temp: 180, mins: 16 };
+
+    function updateConversion() {
+      const oTemp = parseInt(ovenTempInput.value, 10) || 180;
+      const oTime = parseInt(ovenTimeInput.value, 10) || 10;
+
+      converted.temp = Math.max(80, Math.min(200, oTemp - 20));
+      converted.mins = Math.max(1, Math.round(oTime * 0.8));
+
+      afTempOut.textContent = `${converted.temp} °C`;
+      afTimeOut.textContent = `${converted.mins} min`;
+    }
+
+    ovenTempInput.addEventListener("input", updateConversion);
+    ovenTimeInput.addEventListener("input", updateConversion);
+
+    document.getElementById("btnApplyConverted").addEventListener("click", () => {
+      loadIntoTimer({
+        name: "Convertido de horno",
+        temp: converted.temp,
+        mins: converted.mins,
+        halfway: true
+      });
+    });
+
+    // --- PRESETS (LOCALSTORAGE) ---
+    const STORAGE_KEY = "airfryer_hud_presets_v1";
+    const DEFAULT_PRESETS = [
+      { id: "1", name: "Alitas de pollo", temp: 200, mins: 20, halfway: true },
+      { id: "2", name: "Patatas fritas congeladas", temp: 200, mins: 15, halfway: true },
+      { id: "3", name: "San Jacobos", temp: 190, mins: 12, halfway: true },
+      { id: "4", name: "Torreznos", temp: 200, mins: 18, halfway: true },
+      { id: "5", name: "Pechuga de pollo", temp: 190, mins: 15, halfway: true },
+      { id: "6", name: "Salmón", temp: 180, mins: 10, halfway: false }
+    ];
+
+    function getPresets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [...DEFAULT_PRESETS];
+      } catch {
+        return [...DEFAULT_PRESETS];
+      }
+    }
+
+    function savePresets(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function renderPresets() {
+      const list = getPresets();
+      const container = document.getElementById("presetList");
+      container.innerHTML = "";
+
+      list.forEach(item => {
+        const el = document.createElement("div");
+        el.className = "preset-item";
+        el.innerHTML = `
+          <div class="preset-info">
+            <h3>${item.name}</h3>
+            <div class="preset-sub">
+              <span>${item.temp} °C</span>
+              <span>•</span>
+              <span>${item.mins} min</span>
+              ${item.halfway ? "<span>• Vuelta a mitad</span>" : ""}
+            </div>
+          </div>
+          <button class="preset-delete" title="Eliminar" aria-label="Eliminar">×</button>
+        `;
+
+        el.addEventListener("click", (e) => {
+          if (e.target.classList.contains("preset-delete")) return;
+          loadIntoTimer(item);
+        });
+
+        el.querySelector(".preset-delete").addEventListener("click", (e) => {
+          e.stopPropagation();
+          const updated = getPresets().filter(p => p.id !== item.id);
+          savePresets(updated);
+          renderPresets();
+        });
+
+        container.appendChild(el);
+      });
+    }
+
+    document.getElementById("btnAddPreset").addEventListener("click", () => {
+      const nameInput = document.getElementById("newName");
+      const name = nameInput.value.trim();
+      const temp = parseInt(document.getElementById("newTemp").value, 10) || 190;
+      const mins = parseInt(document.getElementById("newMins").value, 10) || 10;
+      const halfway = document.getElementById("newHalfway").checked;
+
+      if (!name) {
+        nameInput.focus();
+        return;
+      }
+
+      const list = getPresets();
+      list.unshift({
+        id: String(Date.now()),
+        name,
+        temp: Math.max(80, Math.min(220, temp)),
+        mins: Math.max(1, Math.min(180, mins)),
+        halfway
+      });
+      savePresets(list);
+      nameInput.value = "";
+      renderPresets();
+    });
+
+    document.getElementById("btnRestoreDefaults").addEventListener("click", () => {
+      savePresets([...DEFAULT_PRESETS]);
+      renderPresets();
+    });
+
+    // Init
+    updateConversion();
+    renderPresets();
+    renderTimer();
+  </script>
+</body>
+</html>
