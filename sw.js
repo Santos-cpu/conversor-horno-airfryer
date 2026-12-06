@@ -1,4 +1,4 @@
-const CACHE_NAME = "airfryer-hud-v1";
+const CACHE_NAME = "airfryer-hud-v2";
 const ASSETS = [
   "./",
   "./index.html",
