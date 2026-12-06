@@ -1,0 +1,18 @@
+{
+  "name": "AirFryer HUD",
+  "short_name": "AirFryer",
+  "description": "Temporizador inteligente y conversor de horno para freidora de aire.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0c10",
+  "theme_color": "#0b0c10",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
